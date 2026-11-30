@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>ZoRoX AI</title>
+<style>
+:root{--ink:#172033;--muted:#697386;--line:#e7eaf0;--soft:#f5f7fa;--blue:#315ee8}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:var(--ink);height:100vh}
+.app{height:100vh;display:flex;flex-direction:column;max-width:980px;margin:auto}
+header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}.logo{width:38px;height:38px;border-radius:12px;background:#172033;color:white;display:grid;place-items:center}
+.pill{font-size:11px;color:#8a5a00;background:#fff5d9;padding:7px 9px;border-radius:20px}
+main{flex:1;overflow:auto;padding:22px 14px}.welcome{text-align:center;margin:8vh auto 24px;max-width:600px}.welcome h1{font-size:27px;margin:0 0 9px}.welcome p{color:var(--muted);margin:0;font-size:14px}
+#messages{max-width:720px;margin:auto}.msg{padding:12px 15px;border-radius:16px;margin:11px 0;line-height:1.5;white-space:pre-wrap;max-width:88%;font-size:15px}.user{background:#edf2ff;margin-left:auto}.bot{background:var(--soft);margin-right:auto}
+.suggestions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px auto}.suggestions button,.tools button{border:1px solid var(--line);background:white;border-radius:20px;padding:9px 12px;color:#354052}
+.composer-wrap{padding:10px 12px 15px;border-top:1px solid var(--line)}.composer{max-width:720px;margin:auto;border:1px solid #dce1e9;border-radius:17px;padding:7px;display:flex;gap:6px;align-items:end;box-shadow:0 4px 18px #1720330a}
+textarea{resize:none;border:0;outline:0;flex:1;font:15px Arial;padding:10px;min-height:42px;max-height:110px;min-width:0}
+button{cursor:pointer}.send,.mic{border:0;border-radius:12px;color:#fff;padding:12px 14px;font-weight:600}.send{background:var(--blue)}.mic{background:#172033}.tools{display:flex;justify-content:center;gap:8px;margin:9px auto 0;max-width:720px}.tools button{font-size:12px;padding:7px 10px}.note{text-align:center;color:#8992a2;font-size:10px;margin:8px 0 0}
+@media(max-width:500px){.welcome h1{font-size:24px}.msg{max-width:94%}}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="logo">Z</div>ZoRoX AI</div><div class="pill">Prototype · Offline demo</div></header>
+<main><section class="welcome" id="welcome"><h1>How can I help you?</h1><p>Your personal assistant prototype.</p>
+<div class="suggestions">
+<button onclick="suggest('Explain photosynthesis simply')">Explain a topic</button>
+<button onclick="suggest('Help me with homework')">Homework help</button>
+<button onclick="suggest('Translate hello into Malayalam')">Translate</button>
+<button onclick="suggest('Give me a coding tip')">Coding</button>
+</div></section><div id="messages"></div></main>
+<div class="composer-wrap"><div class="composer"><textarea id="prompt" rows="1" placeholder="Message ZoRoX AI..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea><button class="mic" id="mic" title="Voice input" onclick="voiceInput()">🎙</button><button class="send" onclick="sendMessage()">Send</button></div>
+<div class="tools"><button onclick="clearChat()">Clear chat</button><button onclick="speakLast()">🔊 Read last reply</button></div>
+<div class="note">This version demonstrates the interface and voice controls. Real AI connection is not added yet.</div></div></div>
+<script>
+const box=document.getElementById('messages'),welcome=document.getElementById('welcome'),input=document.getElementById('prompt');let lastReply='';
+function add(t,w){const d=document.createElement('div');d.className='msg '+w;d.textContent=t;box.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});}
+function suggest(t){input.value=t;input.focus();}
+function demoReply(t){let q=t.toLowerCase();if(q.includes('malayalam'))return 'Hello in Malayalam is നമസ്കാരം (Namaskaram).';if(q.includes('homework'))return 'I can help explain homework step by step. A real AI connection will be added in a later version.';if(q.includes('photosynthesis'))return 'Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide to make food. (Demo answer)';if(q.includes('coding'))return 'Tip: HTML creates the structure of a webpage, CSS styles it, and JavaScript makes it interactive. (Demo answer)';return 'Thanks for your message! I am ZoRoX AI. This is a demo reply, not a real AI-generated answer yet. We will connect an AI model in a later step.';}
+function sendMessage(){let t=input.value.trim();if(!t)return;welcome.style.display='none';add(t,'user');input.value='';lastReply=demoReply(t);setTimeout(()=>add(lastReply,'bot'),250);}
+function voiceInput(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Voice typing is not supported in this browser. You can use your phone keyboard microphone instead.');return;}const r=new SR();r.lang='en-IN';r.onresult=e=>{input.value=e.results[0][0].transcript;};r.onerror=()=>alert('Voice input did not work. Check microphone permission or use keyboard voice typing.');r.start();}
+function speakLast(){if(!lastReply){alert('There is no reply to read yet.');return;}if(!('speechSynthesis'in window)){alert('Text-to-speech is not supported in this browser.');return;}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(lastReply));}
+function clearChat(){box.innerHTML='';welcome.style.display='block';lastReply='';}
+</script></body></html>
